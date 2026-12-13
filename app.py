@@ -34,30 +34,50 @@ st.markdown("""
 <style>
     .main-title {
         text-align: center;
-        color: #E67E22;
+        color: #D97706;
         font-size: 32px;
         font-weight: bold;
     }
 
     .sub-title {
         text-align: center;
-        color: #777777;
+        color: #64748B;
         font-size: 16px;
     }
 
     .result-box {
         padding: 20px;
         border-radius: 12px;
-        background-color: #f5f5f5;
+        background-color: #FFF7ED;
+        color: #334155;
         text-align: center;
         margin-top: 15px;
+        border: 1px solid #FED7AA;
     }
 
     .footer {
         text-align: center;
-        color: gray;
+        color: #64748B;
         font-size: 13px;
         margin-top: 30px;
+    }
+
+    .stApp {
+        background-color: #FFFBF5;
+        color: #334155;
+    }
+
+    .stButton > button {
+        background-color: #E67E22;
+        color: white;
+        border-radius: 8px;
+        border: none;
+        font-weight: bold;
+    }
+
+    .stButton > button:hover {
+        background-color: #C96A12;
+        color: white;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -72,8 +92,11 @@ def load_model():
 
     if not os.path.exists(MODEL_PATH):
 
-        if MODEL_URL == "MASUKKAN_LINK_DOWNLOAD_MODEL":
-            raise ValueError("Link download model belum diatur.")
+        MODEL_PATH = "model_food_resnet50.keras"
+
+        MODEL_URL = "https://github.com/Fadhlan09/food-klasifikasi-resnet50/releases/download/v1.0/model_food_resnet50.keras"
+
+        IMG_SIZE = (128, 128)
 
         response = requests.get(
             MODEL_URL,
