@@ -5,36 +5,45 @@ import streamlit as st
 import tensorflow as tf
 import numpy as np
 
+from pathlib import Path
 from PIL import Image
 
 
 # ==================================================
-# KONFIGURASI APLIKASI
+# 1. KONFIGURASI APLIKASI
 # ==================================================
 
 st.set_page_config(
     page_title="Food Classification",
-    page_icon="",
     layout="centered"
 )
 
-MODEL_PATH = "model_food_resnet50.keras"
+MODEL_PATH = Path("model_food_resnet50.keras")
 
-# Link model akan diisi setelah GitHub Release dibuat
-MODEL_URL = "MASUKKAN_LINK_DOWNLOAD_MODEL"
+MODEL_URL = (
+    "https://github.com/Fadhlan09/"
+    "food-klasifikasi-resnet50/releases/download/"
+    "v1.0/model_food_resnet50.keras"
+)
 
 IMG_SIZE = (128, 128)
 
 
 # ==================================================
-# STYLE APLIKASI
+# 2. STYLE APLIKASI
 # ==================================================
 
 st.markdown("""
 <style>
+
     /* Background utama */
     .stApp {
-        background: linear-gradient(135deg, #2B1D18, #493329, #634735);
+        background: linear-gradient(
+            135deg,
+            #2B1D18,
+            #493329,
+            #634735
+        );
         color: #F5E6D3;
     }
 
@@ -63,11 +72,15 @@ st.markdown("""
         margin-bottom: 30px;
     }
 
-    /* Kotak hasil klasifikasi */
+    /* Kotak hasil */
     .result-box {
         padding: 25px;
         border-radius: 18px;
-        background: linear-gradient(135deg, #76533F, #8B654B);
+        background: linear-gradient(
+            135deg,
+            #76533F,
+            #8B654B
+        );
         color: #FFF4E8;
         text-align: center;
         margin-top: 20px;
@@ -78,7 +91,11 @@ st.markdown("""
     /* Tombol */
     .stButton > button {
         width: 100%;
-        background: linear-gradient(135deg, #B98255, #D09A68);
+        background: linear-gradient(
+            135deg,
+            #B98255,
+            #D09A68
+        );
         color: #2B1D18;
         border: none;
         border-radius: 12px;
@@ -105,7 +122,9 @@ st.markdown("""
     }
 
     /* Teks umum */
-    .stMarkdown, .stText, label {
+    .stMarkdown,
+    .stText,
+    label {
         color: #F5E6D3;
     }
 
@@ -119,44 +138,65 @@ st.markdown("""
         border-top: 1px solid #765B49;
         line-height: 1.8;
     }
+
 </style>
 """, unsafe_allow_html=True)
 
 
 # ==================================================
-# MEMUAT MODEL
+# 3. DOWNLOAD DAN MEMUAT MODEL
 # ==================================================
 
 @st.cache_resource
 def load_model():
 
-    if not os.path.exists(MODEL_PATH):
+    # Periksa apakah model sudah tersedia
+    if not MODEL_PATH.exists():
 
-        MODEL_PATH = "model_food_resnet50.keras"
+        if not MODEL_URL.startswith("https://"):
+            raise ValueError("Link download model tidak valid.")
 
-        MODEL_URL = "https://github.com/Fadhlan09/food-klasifikasi-resnet50/releases/download/v1.0/model_food_resnet50.keras"
-
-        IMG_SIZE = (128, 128)
-
-        response = requests.get(
-            MODEL_URL,
-            stream=True,
-            timeout=300
+        temporary_path = Path(
+            str(MODEL_PATH) + ".part"
         )
 
-        response.raise_for_status()
+        try:
+            with requests.get(
+                MODEL_URL,
+                stream=True,
+                timeout=(30, 600)
+            ) as response:
 
-        with open(MODEL_PATH, "wb") as file:
+                response.raise_for_status()
 
-            for chunk in response.iter_content(
-                chunk_size=1024 * 1024
-            ):
+                with open(temporary_path, "wb") as file:
 
-                if chunk:
-                    file.write(chunk)
+                    for chunk in response.iter_content(
+                        chunk_size=1024 * 1024
+                    ):
 
+                        if chunk:
+                            file.write(chunk)
+
+            # Pastikan file hasil download tidak kosong
+            if not temporary_path.exists() or temporary_path.stat().st_size == 0:
+                raise ValueError("File model berhasil diunduh tetapi kosong.")
+
+            # Pindahkan file sementara ke lokasi model
+            os.replace(
+                temporary_path,
+                MODEL_PATH
+            )
+
+        except Exception:
+            if temporary_path.exists():
+                temporary_path.unlink()
+
+            raise
+
+    # Memuat model ResNet50
     model = tf.keras.models.load_model(
-        MODEL_PATH,
+        str(MODEL_PATH),
         compile=False
     )
 
@@ -164,24 +204,29 @@ def load_model():
 
 
 # ==================================================
-# PREPROCESSING GAMBAR
+# 4. PREPROCESSING GAMBAR
 # ==================================================
 
 def preprocess_image(image):
 
+    # Mengubah gambar menjadi RGB
     image = image.convert("RGB")
 
+    # Mengubah ukuran gambar
     image = image.resize(IMG_SIZE)
 
+    # Mengubah gambar menjadi array
     image_array = tf.keras.utils.img_to_array(
         image
     )
 
+    # Menambahkan dimensi batch
     image_array = np.expand_dims(
         image_array,
         axis=0
     )
 
+    # Preprocessing ResNet50
     image_array = tf.keras.applications.resnet50.preprocess_input(
         image_array
     )
@@ -190,17 +235,18 @@ def preprocess_image(image):
 
 
 # ==================================================
-# HEADER APLIKASI
+# 5. HEADER APLIKASI
 # ==================================================
 
 st.markdown(
-    '<div class="main-title"> FOOD CLASSIFICATION</div>',
+    '<div class="main-title">FOOD CLASSIFICATION</div>',
     unsafe_allow_html=True
 )
 
 st.markdown(
     '<div class="sub-title">'
-    'Klasifikasi Gambar Food dan Non-Food Menggunakan CNN ResNet50'
+    'Klasifikasi Gambar Food dan Non-Food '
+    'Menggunakan CNN ResNet50'
     '</div>',
     unsafe_allow_html=True
 )
@@ -214,10 +260,10 @@ st.info(
 
 
 # ==================================================
-# UPLOAD GAMBAR
+# 6. UPLOAD GAMBAR
 # ==================================================
 
-st.subheader(" Upload Gambar")
+st.subheader("Upload Gambar")
 
 uploaded_file = st.file_uploader(
     "Pilih gambar dari perangkat kamu",
@@ -226,52 +272,56 @@ uploaded_file = st.file_uploader(
 
 
 # ==================================================
-# MENAMPILKAN GAMBAR DAN KLASIFIKASI
+# 7. MENAMPILKAN GAMBAR
 # ==================================================
 
 if uploaded_file is not None:
 
-    image = Image.open(uploaded_file).convert("RGB")
+    try:
+        image = Image.open(uploaded_file).convert("RGB")
 
-    st.image(
-        image,
-        caption="Gambar yang akan diklasifikasikan",
-        use_container_width=True
-    )
+        st.image(
+            image,
+            caption="Gambar yang akan diklasifikasikan",
+            use_container_width=True
+        )
 
-    if st.button(
-        " Mulai Klasifikasi",
-        use_container_width=True,
-        type="primary"
-    ):
+        # Tombol klasifikasi
+        if st.button(
+            "Mulai Klasifikasi",
+            use_container_width=True,
+            type="primary"
+        ):
 
-        try:
+            with st.spinner(
+                "Model sedang memproses dan menganalisis gambar..."
+            ):
 
-            with st.spinner("Model sedang menganalisis gambar..."):
-
+                # Memuat model
                 model = load_model()
 
+                # Preprocessing gambar
                 processed_image = preprocess_image(
                     image
                 )
 
+                # Melakukan prediksi
                 prediction = model.predict(
                     processed_image,
                     verbose=0
                 )
 
-                # Output sigmoid:
-                # Food = 0
-                # Non-Food = 1
-
+                # Mengambil nilai output sigmoid
                 probability_non_food = float(
-                    prediction[0][0]
+                    np.asarray(prediction).reshape(-1)[0]
                 )
 
+                # Menghitung probabilitas Food
                 probability_food = (
                     1.0 - probability_non_food
                 )
 
+                # Menentukan hasil klasifikasi
                 if probability_non_food >= 0.5:
 
                     result = "NON-FOOD"
@@ -282,22 +332,27 @@ if uploaded_file is not None:
                     result = "FOOD"
                     confidence = probability_food
 
-            # --------------------------------------
-            # HASIL KLASIFIKASI
-            # --------------------------------------
+            # ======================================
+            # 8. MENAMPILKAN HASIL KLASIFIKASI
+            # ======================================
 
             st.divider()
 
-            st.subheader("📊 Hasil Klasifikasi")
+            st.subheader("Hasil Klasifikasi")
 
             if result == "FOOD":
 
-                st.success("Hasil Prediksi: FOOD 🍔")
+                st.success(
+                    "Hasil Prediksi: FOOD "
+                )
 
             else:
 
-                st.warning("Hasil Prediksi: NON-FOOD 🚫")
+                st.warning(
+                    "Hasil Prediksi: NON-FOOD "
+                )
 
+            # Tingkat keyakinan
             st.metric(
                 label="Tingkat Keyakinan",
                 value=f"{confidence * 100:.2f}%"
@@ -305,7 +360,9 @@ if uploaded_file is not None:
 
             st.write("Probabilitas Food")
 
-            st.progress(probability_food)
+            st.progress(
+                probability_food
+            )
 
             st.caption(
                 f"{probability_food * 100:.2f}%"
@@ -313,21 +370,23 @@ if uploaded_file is not None:
 
             st.write("Probabilitas Non-Food")
 
-            st.progress(probability_non_food)
+            st.progress(
+                probability_non_food
+            )
 
             st.caption(
                 f"{probability_non_food * 100:.2f}%"
             )
 
-        except Exception as error:
+    except Exception as error:
 
-            st.error(
-                f"Terjadi kesalahan: {error}"
-            )
+        st.error(
+            f"Terjadi kesalahan: {error}"
+        )
 
 
 # ==================================================
-# FOOTER
+# 9. FOOTER
 # ==================================================
 
 st.divider()
