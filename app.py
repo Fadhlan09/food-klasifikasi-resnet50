@@ -32,52 +32,92 @@ IMG_SIZE = (128, 128)
 
 st.markdown("""
 <style>
+    /* Background utama */
+    .stApp {
+        background: linear-gradient(135deg, #2B1D18, #493329, #634735);
+        color: #F5E6D3;
+    }
+
+    /* Area konten */
+    .main .block-container {
+        max-width: 950px;
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+    }
+
+    /* Judul utama */
     .main-title {
         text-align: center;
-        color: #D97706;
-        font-size: 32px;
-        font-weight: bold;
+        color: #E8BD91;
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
     }
 
+    /* Subjudul */
     .sub-title {
         text-align: center;
-        color: #64748B;
+        color: #D5BDA8;
         font-size: 16px;
+        margin-bottom: 30px;
     }
 
+    /* Kotak hasil klasifikasi */
     .result-box {
-        padding: 20px;
-        border-radius: 12px;
-        background-color: #FFF7ED;
-        color: #334155;
+        padding: 25px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #76533F, #8B654B);
+        color: #FFF4E8;
         text-align: center;
-        margin-top: 15px;
-        border: 1px solid #FED7AA;
+        margin-top: 20px;
+        border: 1px solid #A17A5E;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
     }
 
-    .footer {
-        text-align: center;
-        color: #64748B;
-        font-size: 13px;
-        margin-top: 30px;
-    }
-
-    .stApp {
-        background-color: #FFFBF5;
-        color: #334155;
-    }
-
+    /* Tombol */
     .stButton > button {
-        background-color: #E67E22;
-        color: white;
-        border-radius: 8px;
+        width: 100%;
+        background: linear-gradient(135deg, #B98255, #D09A68);
+        color: #2B1D18;
         border: none;
-        font-weight: bold;
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: 700;
+        transition: 0.3s ease;
     }
 
     .stButton > button:hover {
-        background-color: #C96A12;
-        color: white;
+        background: #E0B184;
+        color: #2B1D18;
+        border: none;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+    }
+
+    /* Upload gambar */
+    [data-testid="stFileUploader"] {
+        background-color: rgba(139, 101, 75, 0.25);
+        border: 1px dashed #C69A75;
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+    /* Teks umum */
+    .stMarkdown, .stText, label {
+        color: #F5E6D3;
+    }
+
+    /* Footer */
+    .footer {
+        text-align: center;
+        color: #C5AA91;
+        font-size: 13px;
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #765B49;
+        line-height: 1.8;
     }
 </style>
 """, unsafe_allow_html=True)
