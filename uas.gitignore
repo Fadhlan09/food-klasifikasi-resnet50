@@ -1,0 +1,12 @@
+
+model_food_resnet50.keras
+
+training/
+validation/
+evaluation/
+
+__pycache__/
+.venv/
+venv/
+
+.streamlit/secrets.toml
